@@ -48,7 +48,7 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+$V/N =  kT/p = 1.38*10^{-23}*293/(10*10^5)=4.0*10^{-27}m^3$ Tegelijk is het volume van de kubus: $(1.6*10^{-9})^3=4.1*10^{-27}m^3$
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -68,7 +68,7 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+$v=\sqrt(\frac{2*1.38*10^{-23}*293}{4.81*10^-26})=410m/s$
 ```
 
 ```{exercise} Radius
@@ -77,7 +77,7 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 ```
 
 ```{solution} ex-recap-3
-### YOUR CODE HERE ###
+Dat verkleint inderdaad de rekentijd die het model nodig heeft.
 ```
 
 ```{exercise} DT
