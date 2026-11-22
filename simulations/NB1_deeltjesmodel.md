@@ -1051,7 +1051,7 @@ Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef 
 
 
 <!-- #region tags=["NB1_eindantwoord"] -->
-#num_botsingen = 22
+num_botsingen = 22
 <!-- #endregion -->
 
 ```{exercise}
