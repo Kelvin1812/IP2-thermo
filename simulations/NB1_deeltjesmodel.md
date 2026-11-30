@@ -290,12 +290,12 @@ Hoeveel keer korter is de runtime?
 Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystmd.org/guide/notebooks-with-markdown#myst-inline-expressions). Hieronder kun je de naam van je variabele invoeren die je hierboven heb gespecificeerd om uit te drukken hoeveel korter de runtime is.
 ```
 
-```{solution} ex-intro-3
-De runtime is 2331 keer korter.
-```
+
 
 ```python
+#Solution to exercise 4
 print('De runtime is', lengte-lengte_1, 'secondes korter')
+print('Dit betekent dat de runtime',lengte/lengte_1,'keer korter is')
 ```
 
 ## Aan de slag met deeltjes
