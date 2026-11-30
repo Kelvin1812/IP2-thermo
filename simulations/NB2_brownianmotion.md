@@ -95,15 +95,17 @@ Minder deeltjes simuleren kost minder tijd
 :label: ex-recap-4
 Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
 ```
-
+```{solution} ex-recap-4
+De waarde DT kiest voor een kleinere tijdstap dan grotere tijdstappen (zoals een seconden of groter). De deeltjes bewegen op hoge snelheden, waardoor bij een relatief groot tijdsinterval er botsingen gemist zullen worden. DT wordt hier bepaald op basis van 10% van de radius. Per DT legt het deeltje dus 10% van de lengte van de radius af. Hierdoor voorkom dat tussen tijdstappen van het deeltje meerdere deeltjes passen; je voorkomt dat je botsingen die er zouden moeten zijn weglaat. 
+```
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume (m^2)
+N = 40                         # Aantal deeltjes (dimensieloos)
+V_0 = 1                        # Startsnelheid van deeltjes (m)
+RADIUS = 0.3                   # Straal van moleculen (nm)
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen (s)
 ```
 
 ### Particle class
