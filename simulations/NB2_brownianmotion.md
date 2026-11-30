@@ -712,12 +712,7 @@ licht_track_y = []
 
 collision_count = [] #de list voor de botsingen wordt aangemaakt
 
-### YOUR CODE HERE ###
-
-### YOUR CODE HERE ###
-
 for i in range(400):
-    ### YOUR CODE HERE ###
     
     for p in particles:        
         p.update_position()    # Update positie        
@@ -730,12 +725,17 @@ for i in range(400):
 
     licht_track_x.append(particles[0].r[0])
     licht_track_y.append(particles[0].r[1])
-    
-### YOUR CODE HERE ###
 
 plt.figure()
-plt.plot(track_x,track_y,'r')
-plt.plot(licht_track_x,licht_track_y, 'k')
+plt.plot(track_x,track_y,color = 'orange')
+plt.plot(licht_track_x,licht_track_y, 'dimgrey')
+plt.xlabel('x')
+plt.ylabel('y')
+for particle, particle_object in enumerate(particles):
+    plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+               particle_object.v[0],particle_object.v[1], 
+               head_width=0.05, head_length=0.1, color='k')
 plt.xlim(-Box_length_0,Box_length_0)
 plt.ylim(-Box_length_0,Box_length_0)
 plt.show()
@@ -823,7 +823,7 @@ HTML(ani.to_jshtml())
 #     bitrate=5000
 # )
 
-ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
+# ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
 ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
@@ -836,11 +836,11 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-Het was bij deze opgave onduidelijk bij welke van de 2 bovenstaande simulaties de opdracht gemaakt moest worden, ik heb gebruik gemaakt van de bovenste.
+Het was bij deze opgave onduidelijk bij welke van de 2 bovenstaande simulaties de opdracht gemaakt moest worden, ik heb gebruik gemaakt van de bovenste van de twee.
 
+De overeenkomst is hoe snel het pad verandert door de botsingen en hoe onvoorspelbaar het pad hierdoor is. Aan de andere kant legt het lichte deeltje een veel langere weg af door zijn hogere snelheid. 
+Het valt wel op dat de simulatie elke keer begint bij het punt waar deze de keer ervoor eindigde.
 
-
-### YOUR CODE HERE ###
 ```
 
 
@@ -854,7 +854,13 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-### YOUR CODE HERE ###
+#De count list wordt gecreeerd in de cel van de simulatie maar wordt verandert in de functies die eerder gemaakt zijn
+plt.figure()
+plt.plot(np.linspace(0,400*dt,400), collision_count)
+plt.xlim(0, 400*dt)
+plt.xlabel('$t$(s)')
+plt.ylabel('number of colisions (#)')
+plt.show()
 ```
 
 ```{warning} 🌶 Let op!
