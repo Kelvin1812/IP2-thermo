@@ -78,7 +78,7 @@ Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seco
 ```
 
 
-<!-- Jouw antwoord hier  -->
+Wanneer we dt groter maken wordt de afgelegde weg kleiner. Dit komt omdat bij een grotere dt de afgelegde weg nog meer onderschat wordt wat niet natuurkundig is maar te maken heeft met de methode van discretisatie. Door het opslitsen in grotere stappen onderschatten we de weg steeds meer.
 
 ```python
 %reset -f 
