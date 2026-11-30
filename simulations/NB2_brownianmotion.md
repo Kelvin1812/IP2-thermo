@@ -367,6 +367,7 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 ```
 
 
+**Eerste deel antwoord op exercise 9** 
 Deze code kijkt bij elk deeltje of deze botst met elk ander deeltje op vergelijkbare wijze met degene
 die eerder besproken is, door een for loop in een for loop. Hierbij wordt er rekening gehouden met dat de twee deeltjes die vergeleken worden niet hetzelfde deeltje zijn maar ook met een ignore list dat als een botsing plaatsvindt het p2 deeltje niet meer als p1 genomen wordt wat vermijd dat  dezelfde botsing 2x wordt berekend.
 
@@ -396,6 +397,7 @@ def take_time_step(particles):
 ```python
 #Simulatie maken
 
+count = 0 #dit is voor het aantal botsingen
 #eerst creeeren we de 3 deeltjes
 particles = [ParticleClass(m=1.0, v=[-1,0], r=[2,0], R=RADIUS),ParticleClass(m=1.0, v=[1,0], r=[-2,0], R=RADIUS),ParticleClass(m=1.0, v=[0,0], r=[0,0], R=RADIUS)]
 
@@ -417,10 +419,9 @@ for p in particles:
               head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
-
 ```
 
-Antwoord op exercise 9 met betrekking tot de simulatie:
+**Antwoord op exercise 9 met betrekking tot de simulatie**:
 Zoals te zien is in de plot is er in dit frame een botsing geweest. De botsingen vinden niet gelijktijdig plaats want op dit tijdstip heeft het middelste deeltje een botsing ondernomen met het rechter deeltje waarna deze een botsing met het linker deeltje heeft. Omdat maar 2 deeltjes tegelijk botsen krijg je deze rare situatie waardoor achteraf het middelste deeltje een klein beetje is verschoven maar de situatie voor de rest gelijk is.
 
 Dit is een acceptabele benadering want uiteindelijk kloppen de snelheden wel gewoon het enige wat niet klopt is de positie van 1 deeltje. Ook is in de werkelijkheid de kans op zo een botsing op precies hetzelfde moment zeer en zeer klein.
@@ -489,6 +490,38 @@ print(f"Fully vectorized: Time taken for {repeats} dot products of length {L}: {
 ```
 
 
+```python
+#Test van de bovenstaande code:
+import numpy as np
+import time
+
+L = 2                # lengte van de vector
+repeats = 1_000_000  # aantal herhalingen
+
+rnd_vec1 = np.random.rand(L, repeats)
+ 
+# test numpy dot product
+t0 = time.perf_counter()
+for vec1 in rnd_vec1.T:
+    dot = np.dot(vec1, vec1)
+t1 = time.perf_counter()
+
+print(f"Numpy: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
+
+# test no numpy dot product 
+t0 = time.perf_counter()
+for vec1 in rnd_vec1.T:
+    dot = vec1[0] * vec1[0] + vec1[1] * vec1[1] # + vec1[2] * vec1[2] + vec1[3] * vec1[3] # don't forget to adjust!
+t1 = time.perf_counter()
+
+print(f"No Numpy: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
+
+# test fully vectorized 
+t0 = time.perf_counter()
+dot = np.sum(rnd_vec1[0] * rnd_vec1[0] + rnd_vec1[1] * rnd_vec1[1])
+t1 = time.perf_counter()
+print(f"Fully vectorized: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
+```
 
 ## Brownian motion
 
@@ -569,7 +602,7 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
-particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
+particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) #Er wordt naast alle willekeurige deeltjes een zwaarder deeltje toegevoegd aan particles
 
 ```
 
@@ -581,6 +614,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
+In het script wordt er in de laatste regel nog een specifiek deeltje toegevoegd, dit deeltje is zwaarder dan de andere en heeft geen willekeurige snelheid en positie. Dit deeltje moet het zwaardere deeltje voorstellen.
 ### YOUR CODE HERE ###
 ```
 
@@ -604,9 +638,9 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+               particle_object.v[0],particle_object.v[1], 
+               head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -620,6 +654,9 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
+Er worden pijlen geplot die de grote en richting van de snelheid weergeven van de deeltjes. 
+Dit lijkt te kloppen na de comments weggehaald te hebben.
+De snelheden zijn inderdaad voor elk deeltje gelijk wat te zien is aan de pijlen die allemaal een gelijke lengte hebben. Dit komt zoals ook eerder beschreven door de code die een willekeurige waarde voor de x snelheid kiest tussen $-v_0$ en $v_0$ en daarna de y snelheid zo afstelt dat de totale snelheid $v_0$ is.
 ### YOUR CODE HERE ###
 ```
 
@@ -650,14 +687,16 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
+    count = 0 #wanneer de functie gebruikt wordt wordt eerst het aantal botsingen 0 gemaakt
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
+                count += 1 #voor elke botsing wordt de variabelen count met 1 verhoogd
+    collision_count.append(count) #het totaal aantal botsingen in 1 tijdsstap wordt daarna toegevoegd aan deze list
+                
 
 ```
 
@@ -667,6 +706,11 @@ In onderstaande code geven we de code voor de simulatie en volgen we de positie 
 # tracken van het zware deeltje
 track_x = []
 track_y = []
+
+licht_track_x = []
+licht_track_y = []
+
+collision_count = [] #de list voor de botsingen wordt aangemaakt
 
 ### YOUR CODE HERE ###
 
@@ -680,17 +724,20 @@ for i in range(400):
         p.boxcollision()         # Wandbotsing werkt per deeltje
         
     handle_collisions(particles)
-
-    ### YOUR CODE HERE ###
     
     track_x.append(particles[N-1].r[0])
     track_y.append(particles[N-1].r[1])
+
+    licht_track_x.append(particles[0].r[0])
+    licht_track_y.append(particles[0].r[1])
     
 ### YOUR CODE HERE ###
 
 plt.figure()
 plt.plot(track_x,track_y,'r')
-### YOUR CODE HERE ###
+plt.plot(licht_track_x,licht_track_y, 'k')
+plt.xlim(-Box_length_0,Box_length_0)
+plt.ylim(-Box_length_0,Box_length_0)
 plt.show()
 ```
 
@@ -776,7 +823,7 @@ HTML(ani.to_jshtml())
 #     bitrate=5000
 # )
 
-# ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
+ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
 ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
@@ -789,6 +836,10 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
+Het was bij deze opgave onduidelijk bij welke van de 2 bovenstaande simulaties de opdracht gemaakt moest worden, ik heb gebruik gemaakt van de bovenste.
+
+
+
 ### YOUR CODE HERE ###
 ```
 
