@@ -15,7 +15,7 @@ Als startopdracht modelleren we twee fietsers. Doorloop de bovenstaande drie sta
 
 
 
-## Numerieke modellen (test dat dit werkelijk invloed heeft)
+## Numerieke modellen
 Om een simulatie te maken, splitsen we het volledige proces op in kleine stappen met een vaste (tijd)interval, zoals in onderstaande figuur. Elk stapje krijgt een nummer, van $0$ tot $N$. We gebruiken de letter $i$ om naar een specifieke stap te verwijzen.
 
 De gegevens in stap $i$ worden gebruikt om de waarden in stap $i+1$ te berekenen, bijvoorbeeld:
@@ -36,8 +36,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Beginwaarden
-dt = 0.25                  #s
-t_e = 10                   #s
+dt = 0.5                  #s
+t_e = 10                  #s
 N = int(t_e/dt)+1
 t = np.arange(0,t_e+dt,dt) #s
 
@@ -78,10 +78,10 @@ Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seco
 ```
 
 
-<!-- Jouw antwoord hier  -->
+Wanneer we dt groter maken wordt de afgelegde weg kleiner. Dit komt omdat bij een grotere dt de afgelegde weg nog meer onderschat wordt wat niet natuurkundig is maar te maken heeft met de methode van discretisatie. Door het opslitsen in grotere stappen onderschatten we de weg steeds meer.
 
 ```python
-%reset -f  #clears memory as we don't need it further down 
+%reset -f 
 ```
 
 ## Naar een deeltjesmodel
@@ -121,6 +121,7 @@ $$ x_{n+1}=x_n + v\cdot\Delta t $$
 Laten we nu een ook echt een deeltje creëren en kijken wat we ermee kunnen doen.
 
 ```python
+import numpy as np
 # een enkel deeltje:
 this_particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0], R=1.0)
 print(this_particle)
@@ -229,33 +230,18 @@ En als je wilt gaan voor een uitdaging:
 ```
 
 ```python
-#opdracht 4
-import matplotlib.pyplot as plt
-dt=1 #kennelijk was dt vooraf niet aangeduid
-arraydeeltjes = []
-plt.figure()
-for i in range (10): #we gaan tien deeltjes maken met ieder een andere positie en random snelheid
-    dt=1
-    positie = [i,0.0] #steeds een andere positie
-    snelheid = [np.random.randint(-6,5),0] #willekeurige snelheid tussen -5,5, incl 0
-    deeltje = ParticleClass(m=1,v=snelheid,r=positie,R=1.0) #deeltje opstellen
-    arraydeeltjes.append(deeltje) #toevoegen aan de lijst met deeltjes
-    kleur = ['red','blue','green','purple','orange','magenta','cyan','brown','gold','navy']
-    deeltje.zijn_kleur=kleur[i] #deeltjes een unieke kleur toekennen
-    plt.plot(deeltje.r[0],deeltje.r[1],marker='o',color=kleur[i]) #deeltjes plotten op t = 0
-plt.title("Startpositities deeltjes")
-for deeltje in arraydeeltjes:
-    deeltje.update_position(dt) #positie updaten deeltje
-    
-plt.figure()
-for deeltje in arraydeeltjes: #positie van de geupdate deeltjes plotten
-    plt.plot(deeltje.r[0],deeltje.r[1],marker='o',color=deeltje.zijn_kleur)
-plt.title("Geupdate positie deeltjes")
-plt.xlabel('x(m)')
-plt.xticks(np.arange(-6,14,1))
-plt.ylabel('y(m)')
-plt.show()
+particles = []
+for x in range(10):
+    particles.append(ParticleClass(m=1.0, v=[np.random.uniform(-5,5), np.random.uniform(-1,1)], r=[x, 0.0],R=1.0))
 
+
+plt.figure()
+
+for particle in particles:
+    plt.plot(particle.r[0], particle.r[1], 'r.')
+    particle.update_position(1.0)
+    plt.plot(particle.r[0], particle.r[1], 'k.')
+plt.show()
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -276,6 +262,17 @@ eind = time.time()
 lengte = eind - start
 
 print("Dit kostte ", lengte, "seconde!")
+
+# andere manier
+start_1 = time.time()
+
+N = int(1e5)
+array = np.random.rand(N)
+
+eind_1 = time.time()
+lengte_1 = eind_1 - start_1
+
+print("Dit kostte ", lengte_1, "seconde!")
 ```
 
 Idealiter draaien we de bovenstaande code een aantal keer zodat we een goede schatting hebben van de rekentijd.
@@ -298,7 +295,7 @@ De runtime is 2331 keer korter.
 ```
 
 ```python
-
+print('De runtime is', lengte-lengte_1, 'secondes korter')
 ```
 
 ## Aan de slag met deeltjes
@@ -433,6 +430,8 @@ def init():
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
+    if particle.r[0] <= -10 or particle.r[0] >= 10:
+        particle.v = -particle.v
     return dot,
 
 # Create animation
@@ -458,7 +457,10 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
+    if particle.r[0] < -10:
+        particle.r[0] = particle.r[0]+20
+    if particle.r[0] > 10:
+        particle.r[0] = particle.r[0]-20
     return dot,         
 ```
 
@@ -474,7 +476,8 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
+    if particle.r[0] <= -10 or particle.r[0] >= 10:
+        particle.v = -particle.v
     return dot,
 ```
 
@@ -489,7 +492,7 @@ Verander nu de code zodanig dat de beginsnelheid gegeven wordt door $\vec{v}=5\h
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
 
-### YOUR CODE HERE ###
+particle = ParticleClass(m=1.0, v=[5.0, 3.0], r=[0.0, 0.0],R=1.0)  
 
 # Create the figure and axis
 fig, ax = plt.subplots()
@@ -512,7 +515,10 @@ def init():
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    ### YOUR CODE HERE ###
+    if particle.r[0] <= -10 or particle.r[0] >= 10:
+        particle.v[0] = -particle.v[0]
+    if particle.r[1] <= -10 or particle.r[1] >= 10:
+        particle.v[1] = -particle.v[1]
     return dot,
 
 # Create animation
@@ -554,12 +560,30 @@ class ParticleClass:
 
 
 ```python
+class ParticleClass:
+    def __init__(self, m, v, r, R):
+        self.m = m                         # mass of the particle
+        self.v = np.array(v, dtype=float)  # velocity vector
+        self.r = np.array(r, dtype=float)  # position vector
+        self.R = R                         # radius of the particle
+
+    def update_position(self):
+        self.r += self.v * dt
+    
+    def update_velocity(self, a):
+        self.v += a*dt
+```
+
+```python
 
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
-particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
-### YOUR CODE HERE ###
+particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0, )  
+a = np.array([0,-9.81])
+
+
+
 # Create the figure and axis
 fig, ax = plt.subplots()
 ax.set_xlim(-10, 10)
@@ -581,10 +605,13 @@ def init():
 def update(frame):
     particle.update_velocity(a)
     particle.update_position()
-    
     dot.set_data([particle.r[0]], [particle.r[1]])
-    ### YOUR CODE HERE ###
+    if particle.r[0] <= -10 or particle.r[0] >= 10:
+        particle.v[0] = -particle.v[0]
+    if particle.r[1] <= -10 or particle.r[1] >= 10:
+        particle.v[1] = -particle.v[1]
     return dot,
+
 
 # Create animation
 ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, interval=50)
@@ -603,7 +630,7 @@ Herinner wat we in Q1 hebben gedaan bij de basics van een numerieke simulatie...
 ```
 
 ```{solution} ex-deeltjesmodel-6
-Jouw antwoord hier...
+De energie lijkt niet behouden, dit zou kunnen komen door de stap grote met bijvoorbeele de botsingen van de wand waardoor er snelheid verloren gaat in de stappen er er steeds minder energie over blijf.t
 ```
 
 Een optie om de simulatie te verbeteren is de tijdstap $\Delta t$ kleiner te maken, maar dan hebben we ook meer geduld meer nodig - het aantal berekeningen schaalt met $\frac{1}{\Delta t}$. Een tweede optie is een meer directe oplossing: We weten dat $a = \mathrm{const.}$ en daarom weten we ook de bewegingsvergelijking van het deeltje!
@@ -690,7 +717,7 @@ Maak de code hieronder voor twee deeltjes die bewegen in een afgesloten doos. Be
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
 particleA = ParticleClass(m=1.0, v=[0, 0], r=[0.0, 0.0],R=1.0)  
-### YOUR CODE HERE ###
+particleB = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)
 
 track_x = []
 track_y = []
@@ -719,7 +746,8 @@ def update(frame):
     particleA.update_position()
     particleA.update_velocity(a)
 
-### YOUR CODE HERE ###
+    particleB.update_position()
+    particleB.update_velocity(a)
 
     track_x.append(particleA.r[0])
     track_y.append(particleA.r[1])
@@ -765,7 +793,7 @@ Nu je een beetje weet hoe een numeriek model werkt, hoe je boundaries kunt opgev
 ```
 
 ```{solution} ex-deeltjes_10
-Jouw antwoord.
+1. Dat $|r_1-r_2| = 2R$
 ```
 
 ```python tags=["NB1_botsingsvoorwaarde"]
@@ -783,8 +811,7 @@ class ParticleClass:
         self.r += self.v * dt  
 
     def collide_detection(self, other):
-        ### YOUR CODE HERE ###
-        return  dx**2+dy**2 < rr**2 
+        return  (self.r[0]-other.r[0])**2+(self.r[1]-other.r[1])**2 < (self.R+other.R)**2 
 ```
 
 ```python
@@ -835,7 +862,8 @@ def update(frame):
 
     # botsing tussen de deeltjes onderling
     if particleA.collide_detection(particleB):
-        ### YOUR CODE HERE ###
+        particleA.v = particleA.v*-1
+        particleB.v = particleA.v*-1
 
 
     # botsing met de wand
@@ -914,7 +942,7 @@ Wat is de beperkende factor in ons script om het aantal botsingen als functie va
 ```
 
 ```{solution} ex-deeltjes-12
-Jouw antwoord
+Tijdsstap dt waardoor de simulatie niet perfect is door bijvoorbeeld een botsing die pas gedetecteerd wordt als er overlap is.
 ```
 
 
@@ -938,9 +966,9 @@ class ParticleClass:
 
 # Simulation parameters
 dt = 0.1         # time step
-num_steps = 530  # number of time steps
+num_steps = 2000  # number of time steps
 m1 = 1.0
-m2 = 1.0
+m2 = 50
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0],R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0],R=0.45)  
@@ -989,16 +1017,16 @@ def update(frame):
         vB_new = vB - 2 * mA / (mA + mB) * np.dot(vB - vA, rB - rA) / (1e-12+np.linalg.norm(rB - rA))**2 * (rB - rA)
         particleA.v = vA_new
         particleB.v = vB_new
-        ### YOUR CODE HERE ###
+        counter += 1
 
 
     # wall collision detection and response
     if particleA.r[0]**2>100: # Check if particle is outside the bounds, np.abs could be used but is slower
         particleA.v[0] = -particleA.v[0]
-        ### YOUR CODE HERE ###
+        counter +=1
     if particleA.r[1]**2>100: 
         particleA.v[1] = -particleA.v[1]
-        ### YOUR CODE HERE ###
+        counter +=1
 
     dot.set_data([particleB.r[0]], [particleB.r[1]])
     if particleB.r[0]**2>100: 
@@ -1022,10 +1050,9 @@ Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef 
 ```
 
 
-```python tags=["NB1_eindantwoord"]
-#num_botsingen = ...
-### YOUR CODE HERE ###
-```
+<!-- #region tags=["NB1_eindantwoord"] -->
+num_botsingen = 22
+<!-- #endregion -->
 
 ```{exercise}
 Klaar? Bekijk de twee versies, kies de beste en doe een `Pull Request` naar `Main`. Je partner reviewt de code, doet eventueel suggesties. Je partner is ook degene die uiteindelijke  de Pull Request goed keurt.
