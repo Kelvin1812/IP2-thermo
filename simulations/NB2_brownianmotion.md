@@ -48,7 +48,16 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+
+Er geldt $p \cdot V = N \cdot k_{B} \cdot T $.
+
+$V_{molecuul}$ is het volume per deeltje, dus $\frac{V}{N}$.
+Dit geeft $V_{molecuul}= \frac{k_{B} \cdot T}{p}$ met $T=293.15 K$. 
+Invoeren geeft $V_{molecuul}=4.05\times 10^{-27} m^3$
+
+
+
+
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -68,7 +77,9 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+We werken hier met twee dimensies, er geldt $f=2$. De formule herschrijven geeft $v=\sqrt{\frac{2 \cdot k_{B}T}{m}}$. De molaire massa van lucht is $0.02897$kg/mol. De massa van een molecuul is dan $\frac{0.02897}{6.022\times 10^{23}kg}=4.81\times10^{-26}kg$
+Invoeren in $v=\sqrt{\frac{2 \cdot k_{B}T}{m}}$ geeft $v_{gem}=410$m/s
+
 ```
 
 ```{exercise} Radius
@@ -77,7 +88,7 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 ```
 
 ```{solution} ex-recap-3
-### YOUR CODE HERE ###
+Minder deeltjes simuleren kost minder tijd
 ```
 
 ```{exercise} DT
