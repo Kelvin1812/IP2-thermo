@@ -88,11 +88,11 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume (nm)
+N = 40                         # Aantal deeltjes (#)
+V_0 = 1                        # Startsnelheid van deeltjes (km/s)
+RADIUS = 0.3                   # Straal van moleculen (10^3 pm)
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen, Antwoord 4: hoe groter de snelheid hoe kleiner de tijdsstap en hoe groter de radius hoe groter waardoor je geen botsingen kan missen. (s)
 ```
 
 ### Particle class
@@ -183,9 +183,7 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
-### YOUR CODE HERE ###
-```
+Voor de x snelheid wordt een willekeurige waarde gepakt tussen 2 waardes in, deze waarde wordt hierna gebruikt voor een berekening voor de y snelheid. Hiermee wordt gebruik gemaakt van een random.choice waarin deze waarde met -1 of 1 vermenigvuldigd wordt. Als hiermee de totale snelheid berekend wordt kom je uit op $\sqrt{v_x^2 + a^2(v_0^2-v_x^2)}$ waarbij a 1 of -1 is. Dit wordt uiteindelijk $v_0$```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 def create_particles(particles):
@@ -209,8 +207,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Elke iteratie van de eerste for loop wordt er nog een loop uitgevoerd op range i+1 tot num_particles, j is dus alle deeltjes vanaf i tot het laatste deeltje. Bijvoorbeeld als i deeltje 3 is van de 10 deeltjes is j een range van deeltjes 4 tot en met 10. Er wordt dan gekeken of i met een van de j waardes botst en als dat zo is wordt de botsing berekend, de reden waarom er geen twee deeltjes dubbel worden uitgevoerd is omdat er per deeltje alleen wordt gekeken of deze botst met de deeltjes na zich waardoor dezelfde combinatie nooit dubbel gecheckt wordt. 
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -319,10 +316,16 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
+    energy_tot.append(sum(p.kin_energy for p in particles))
+    print(sum(p.kin_energy for p in particles))
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+plt.figure()
+plt.plot(np.linspace(0,100*DT,100),energy_tot, 'k.')
+plt.xlabel('$t$(s)')
+plt.ylabel('$E_k$')
+plt.ylim(19.9,20.1)
+plt.show()
 ```
 
 ```{exercise} 
@@ -331,8 +334,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Dit gebeurt rond de $10^{-15}$ wat betreft schaal en de kleine fluctuaties zijn steeds in constante stappen. Dit zal te maken hebben met kleine afrondingsfouten die per berekening gebeuren aangezien getallen niet met oneindig decimalen worden opgeslagen. Dit zorgt voor fouten in de kleinste stap die ervoor zorgen dat de waarde springt van 20.0 naar $4\cdot10^{-15}$ groter of kleiner
 ```
 
 
@@ -363,6 +365,65 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Leg uit waarom dat een acceptabele benadering is wanneer je veel deeltjes botsingen per tijdseenheid hebt.
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
+
+
+Deze code kijkt bij elk deeltje of deze botst met elk ander deeltje op vergelijkbare wijze met degene
+die eerder besproken is, door een for loop in een for loop. Hierbij wordt er rekening gehouden met dat de twee deeltjes die vergeleken worden niet hetzelfde deeltje zijn maar ook met een ignore list dat als een botsing plaatsvindt het p2 deeltje niet meer als p1 genomen wordt wat vermijd dat  dezelfde botsing 2x wordt berekend.
+
+
+```python
+#om te runnen voor onderstaande simulatie
+def handle_collisions(particles):
+    ignore_list = []
+    for i, p1 in enumerate(particles):
+        if p1 in ignore_list:
+            continue
+        for j, p2 in enumerate(particles):
+            if p1 is p2:
+                continue                
+            if collide_detection(particles[i], particles[j]):
+                particle_collision(particles[i], particles[j])
+                ignore_list.append(p2)
+                
+def take_time_step(particles):
+    for p in particles:
+        p.update_position()
+        
+    handle_collisions(particles)
+    handle_walls(particles)  
+```
+
+```python
+#Simulatie maken
+
+#eerst creeeren we de 3 deeltjes
+particles = [ParticleClass(m=1.0, v=[-1,0], r=[2,0], R=RADIUS),ParticleClass(m=1.0, v=[1,0], r=[-2,0], R=RADIUS),ParticleClass(m=1.0, v=[0,0], r=[0,0], R=RADIUS)]
+
+#Er is gekeken naar verschillende tijdsstappen die de deeltjes precies in de botsing tonen en er is er eentje gekozen
+for i in range(47):
+    take_time_step(particles)
+
+#deze tijdsstap wordt geplot
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
+
+
+```
+
+Antwoord op exercise 9 met betrekking tot de simulatie:
+Zoals te zien is in de plot is er in dit frame een botsing geweest. De botsingen vinden niet gelijktijdig plaats want op dit tijdstip heeft het middelste deeltje een botsing ondernomen met het rechter deeltje waarna deze een botsing met het linker deeltje heeft. Omdat maar 2 deeltjes tegelijk botsen krijg je deze rare situatie waardoor achteraf het middelste deeltje een klein beetje is verschoven maar de situatie voor de rest gelijk is.
+
+Dit is een acceptabele benadering want uiteindelijk kloppen de snelheden wel gewoon het enige wat niet klopt is de positie van 1 deeltje. Ook is in de werkelijkheid de kans op zo een botsing op precies hetzelfde moment zeer en zeer klein.
 
 
 ````{tip} Nog sneller
