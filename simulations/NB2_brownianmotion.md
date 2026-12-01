@@ -196,8 +196,14 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+De onderstaande code stelt dat de snelheid in x en y richting enkel in richting kunnen variaren. 
+vx = np.random.uniform(-V_0, V_0)
+vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2). 
+vx komt wel voor in de vy code, maar daar wordt de richting verwaarloosd door het kwadraat van vx**2. 
+
+De positie is van de deeltjes door np.random.uniform te gebruiken, hierdoor zal hij de deeltjes uniform verdelen over x en y coordinaten. 
+        
+
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
@@ -222,8 +228,8 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Door het aantal deeltjes te bepalen met len(particles) kan ieder deeltjes als index aangeduid worden. Er wordt vervolgens een loop gemaakt om ieder deeltje i af te gaan.  
+In deze loop zit nog een loop met start i+1 en stop num_particles. Hierdoor zal de collide detection en collision worden herhaald voor deeltje 1 met ale andere deeltjes. Nadat de binnenste loop is voltooid begint de buitenste loop over, maar dan met een hogere index. Nu behandelt hij deeltje 2 en start de j loop met deeltje 3 tot alle anderen zijn geweest. Doordat j altijd één groter is dan i, worden dubbele uitvoeringen voorkomen en worden alle mogelijke botsingen ook daadwerkelijk gecheckt. 
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
