@@ -183,7 +183,7 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Voor de x snelheid wordt een willekeurige waarde gepakt tussen 2 waardes in, deze waarde wordt hierna gebruikt voor een berekening voor de y snelheid. Hiermee wordt gebruik gemaakt van een random.choice waarin deze waarde met -1 of 1 vermenigvuldigd wordt. Als hiermee de totale snelheid berekend wordt kom je uit op $\sqrt{v_x^2 + a^2(v_0^2-v_x^2)}$ waarbij a 1 of -1 is. Dit wordt uiteindelijk $v_0$```
+Voor de x snelheid wordt een willekeurige waarde gepakt tussen 2 waardes in, deze waarde wordt hierna gebruikt voor een berekening voor de y snelheid. Hiermee wordt gebruik gemaakt van een random.choice waarin deze waarde met -1 of 1 vermenigvuldigd wordt. Als hiermee de totale snelheid berekend wordt kom je uit op $\sqrt{v_x^2 + a^2(v_0^2-v_x^2)}$ waarbij a 1 of -1 is. Dit wordt uiteindelijk $v_0$. Wat betreft de positie wordt er een willekeurig uniforme positie gecreeerd door 2 waardes te creeeren met random.uniform tussen de  de grotes  van de muren van de doos - radius.
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 def create_particles(particles):
@@ -208,6 +208,17 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 
 ```{solution} ex-recap-6
 Elke iteratie van de eerste for loop wordt er nog een loop uitgevoerd op range i+1 tot num_particles, j is dus alle deeltjes vanaf i tot het laatste deeltje. Bijvoorbeeld als i deeltje 3 is van de 10 deeltjes is j een range van deeltjes 4 tot en met 10. Er wordt dan gekeken of i met een van de j waardes botst en als dat zo is wordt de botsing berekend, de reden waarom er geen twee deeltjes dubbel worden uitgevoerd is omdat er per deeltje alleen wordt gekeken of deze botst met de deeltjes na zich waardoor dezelfde combinatie nooit dubbel gecheckt wordt. 
+```
+
+```python
+def create_particles(particles):
+    ''' Leegmaken en opnieuw aanmaken van deeltjes '''
+    particles.clear
+    for i in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -308,7 +319,7 @@ Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale
 ```
 
 ```python tags=["NB2_ex7"]
-# plotten van kinetische energie als functie van tijd
+# plotten van kinetische energie als functie van tijd, excercise 7 antwoord:
 
 particles = []
 energy_tot = []
@@ -317,7 +328,6 @@ for i in range(100):
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
     energy_tot.append(sum(p.kin_energy for p in particles))
-    print(sum(p.kin_energy for p in particles))
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
 plt.figure()
@@ -456,42 +466,8 @@ In onderstaande testcode, gemaakt door Josh Sleijfer wordt een van die functies 
 Wat blijkt?
 Voor "kleine" vectoren is het sneller om geen gebruik te maken van Numpy maar voor grotere vectoren wel!
 
-```{code} python
-import numpy as np
-import time
-
-L = 2                # lengte van de vector
-repeats = 1_000_000  # aantal herhalingen
-
-rnd_vec1 = np.random.rand(L, repeats)
- 
-# test numpy dot product
-t0 = time.perf_counter()
-for vec1 in rnd_vec1.T:
-    dot = np.dot(vec1, vec1)
-t1 = time.perf_counter()
-
-print(f"Numpy: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
-
-# test no numpy dot product 
-t0 = time.perf_counter()
-for vec1 in rnd_vec1.T:
-    dot = vec1[0] * vec1[0] + vec1[1] * vec1[1] # + vec1[2] * vec1[2] + vec1[3] * vec1[3] # don't forget to adjust!
-t1 = time.perf_counter()
-
-print(f"No Numpy: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
-
-# test fully vectorized 
-t0 = time.perf_counter()
-dot = np.sum(rnd_vec1[0] * rnd_vec1[0] + rnd_vec1[1] * rnd_vec1[1])
-t1 = time.perf_counter()
-print(f"Fully vectorized: Time taken for {repeats} dot products of length {L}: {t1 - t0:.4f} seconds")
-
-```
-
 
 ```python
-#Test van de bovenstaande code:
 import numpy as np
 import time
 
@@ -588,11 +564,9 @@ Box_length_0 = Box_size_0/2
 Box_length = Box_length_0     # De grootte van de box kan wijzigen!
 
 # Particles
-dt = 0.1
 particles = []
 N = 40
 v_0 = 1
-
 dt = 0.04
 
 # Aanmaken van deeltjes
@@ -602,7 +576,7 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
-particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) #Er wordt naast alle willekeurige deeltjes een zwaarder deeltje toegevoegd aan particles
+particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) #Er wordt naast alle willekeurige deeltjes een zwaarder deeltje toegevoegd aan particles zoals we proberen te simuleren
 
 ```
 
@@ -615,7 +589,6 @@ Voeg voor deze regel goede metadata toe.
 
 ```{solution} ex-brownian-1
 In het script wordt er in de laatste regel nog een specifiek deeltje toegevoegd, dit deeltje is zwaarder dan de andere en heeft geen willekeurige snelheid en positie. Dit deeltje moet het zwaardere deeltje voorstellen.
-### YOUR CODE HERE ###
 ```
 
 
@@ -657,7 +630,6 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 Er worden pijlen geplot die de grote en richting van de snelheid weergeven van de deeltjes. 
 Dit lijkt te kloppen na de comments weggehaald te hebben.
 De snelheden zijn inderdaad voor elk deeltje gelijk wat te zien is aan de pijlen die allemaal een gelijke lengte hebben. Dit komt zoals ook eerder beschreven door de code die een willekeurige waarde voor de x snelheid kiest tussen $-v_0$ en $v_0$ en daarna de y snelheid zo afstelt dat de totale snelheid $v_0$ is.
-### YOUR CODE HERE ###
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
@@ -885,9 +857,122 @@ Maar voor een histogram hebben we veel deeltjes nodig.
 ```
 
 
-```python tags=["NB2_brownian_distance_histogram"] editable=true slideshow={"slide_type": ""}
-### YOUR CODE HERE ###
 
+Hieronder is de simulatie gebouwd waarvan eerst een aantal van de eerder gebruikte formules zijn aangepast vergeleken met de vorige opdracht waarna de simultie is.
+
+```python
+# Maken van de ParticleClass
+
+class ParticleClass:
+    # Het maken van het deeltje
+    def __init__(self, m, v, r, R, c):
+        self.m = m                         
+        self.v = np.array(v, dtype=float)  
+        self.r = np.array(r, dtype=float)  
+        self.R = R  
+        self.c = c
+        self.s = 0.0 #nieuwe variabele namelijk afgelegde weg
+
+    # Het updaten van de positie, eventueel met zwaartekracht
+    def update_position(self):
+        self.r += self.v * dt #+ 1/2 * a * dt**2  
+
+    #Updaten van de afgelegde weg
+    def update_weg(self):
+        self.s += np.sqrt(self.v[0]**2+self.v[1]**2)*dt
+    
+    # Harde wand
+    def boxcollision(self):
+        if abs(self.r[0]) + self.R > Box_length: 
+            self.v[0] = -self.v[0]                                  # Omdraaien van de snelheid
+            self.r[0] = np.sign(self.r[0]) * (Box_length - self.R)  # Zet terug net binnen box                 
+        if abs(self.r[1]) + self.R > Box_length: 
+            self.v[1] = -self.v[1]     
+            self.r[1] = np.sign(self.r[1]) * (Box_length - self.R) 
+            
+    @property
+    def momentum(self):
+        return self.m * self.v
+    
+    @property
+    def kin_energy(self):
+        return 1/2 * self.m * np.dot(self.v, self.v)
+```
+
+```python tags=["NB2_brownian_distance_histogram"] editable=true slideshow={"slide_type": ""}
+# Aanmaken van de randvoorwaarden en initiele condities
+Box_size_0 = 30 #9x zo veel deeltjes dus de doos wordt ook zoveel groter dus de rand 3 keer groter
+Box_length_0 = Box_size_0/2
+Box_length = Box_length_0     # De grootte van de box kan wijzigen!
+
+# Particles
+particles = []
+N = 360
+v_0 = 1
+dt = 0.04
+
+# Aanmaken van deeltjes
+for i in range(N-1):
+    vx = np.random.uniform(-v_0,v_0)
+    vy = np.random.choice([-1, 1])*np.sqrt(v_0**2-vx**2)        
+    pos = Box_length_0*np.random.uniform(-1,1,2)
+    particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
+
+particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) #Er wordt naast alle willekeurige deeltjes een zwaarder deeltje toegevoegd aan particles zoals we proberen te simuleren
+```
+
+```python
+# tracken van het zware deeltje
+track_x = []
+track_y = []
+
+licht_track_x = []
+licht_track_y = []
+
+
+collision_count = [] #de list voor de botsingen wordt aangemaakt
+
+for i in range(400):
+    
+    for p in particles:        
+        p.update_position()    # Update positie  
+        p.boxcollision()         # Wandbotsing werkt per deeltje
+        p.update_weg()      #updaten van de afgelegde weg per deeltje
+        
+    handle_collisions(particles)
+    
+    track_x.append(particles[N-1].r[0])
+    track_y.append(particles[N-1].r[1])
+
+    licht_track_x.append(particles[0].r[0])
+    licht_track_y.append(particles[0].r[1])
+
+plt.figure()
+plt.plot(track_x,track_y,color = 'orange')
+plt.plot(licht_track_x,licht_track_y, 'dimgrey')
+plt.xlabel('x')
+plt.ylabel('y')
+for particle, particle_object in enumerate(particles):
+    plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+               particle_object.v[0],particle_object.v[1], 
+               head_width=0.05, head_length=0.1, color='k')
+plt.xlim(-Box_length_0,Box_length_0)
+plt.ylim(-Box_length_0,Box_length_0)
+plt.show()
+```
+
+```python
+afgelegde_weg = []
+for p in particles:
+    afgelegde_weg.append(p.s)
+plt.figure()
+plt.hist(afgelegde_weg)
+plt.xlabel('Afgelegde weg (m)')
+plt.ylabel('Aantal deeltjes (#)')
+plt.show()
+
+print('De afgelegde weg van het grote deeltje is:',afgelegde_weg[-1])
 ```
 
 En nu we toch bezig zijn met twee verschillende deeltjes.... 
@@ -900,8 +985,29 @@ We kunnen twee "groepen" van deeltjes aanmaken, elk  met een andere massa. Als w
 - zet een artificieel grote zwaartekracht aan
 ```
 
+
+Er wordt weer gebruik gemaakt van eerder gemaakte formules de veranderde voorbereiding is hieronder te vinden
+
 ```python
-### YOUR CODE HERE ###
+# Aanmaken van de randvoorwaarden en initiele condities
+Box_size_0 = 10 
+Box_length_0 = Box_size_0/2
+Box_length = Box_length_0     # De grootte van de box kan wijzigen!
+
+# Particles
+particles = []
+N = 80
+v_0 = 1
+dt = 0.04
+
+# Aanmaken van deeltjes
+for i in range(N/2):
+    vx = np.random.uniform(-v_0,v_0)
+    vy = np.random.choice([-1, 1])*np.sqrt(v_0**2-vx**2)        
+    pos = Box_length_0*np.random.uniform(-1,1,2)
+    particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
+    particles.append(ParticleClass(m=10, v=[vx, vy], r = pos, R=.5,c='red'))
+
 
 ```
 
