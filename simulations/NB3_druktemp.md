@@ -63,7 +63,7 @@ class ParticleClass:
     
     @property
     def kin_energy(self):
-        return 1/2 * self.m * np.dot(self.v, self.v)
+        return 1/2 * self.m * np.dot(self.v, self.v)  
     
 def collide_detection(p1: ParticleClass, p2: ParticleClass) -> bool:
     """ Geeft TRUE als de deeltjes overlappen """
@@ -221,10 +221,11 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+k = 1.380649*10**-23 #De Boltzmann constante definneren 
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = sum(p.kin_energy for p in particles)*410**2*4.8*10**-26/N/k #De conversie van eenheden is toegevoegd waarbee v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
     return temp
+
 ```
 
 <!-- #region tags=[] -->
@@ -245,14 +246,12 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
-# plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.xlabel('Time (s)')
+plt.ylabel('Temperature (K)')
+plt.plot(times*DT, temperatures, 'k')
 plt.show()
 ```
 
@@ -265,6 +264,9 @@ In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de con
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
 ```
 <!-- #endregion -->
+
+**Bij exercise 3** is de conversie toegevoegd aan de functie die de temperatuur berekend
+
 
 ## Druk
 
