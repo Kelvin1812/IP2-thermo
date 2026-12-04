@@ -90,7 +90,7 @@ Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume (nm)
 N = 40                         # Aantal deeltjes (#)
-V_0 = 1                        # Startsnelheid van deeltjes (km/s)
+V_0 = 1                        # Startsnelheid van deeltjes (410 m/s)
 RADIUS = 0.3                   # Straal van moleculen (10^3 pm)
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen, Antwoord 4: hoe groter de snelheid hoe kleiner de tijdsstap en hoe groter de radius hoe groter waardoor je geen botsingen kan missen. (s)
 ```
