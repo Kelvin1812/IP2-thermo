@@ -472,7 +472,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Dit komt omdat de berekende druk een 2D druk is met de eenheid N/m ipv de N/m^2 die gelijk is aan 1 pa. Het is dus een andere grootheid.
 ```
 
 
