@@ -265,7 +265,7 @@ In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de con
 ```
 <!-- #endregion -->
 
-**Bij exercise 3** is de conversie toegevoegd aan de functie die de temperatuur berekend
+**Bij exercise 3** is de conversie toegevoegd aan de functie die de temperatuur berekend (2 cellen aan code hierboven)
 
 
 ## Druk
@@ -330,6 +330,7 @@ def handle_walls(particles):
         top_down_collision(p)
     pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
 
+
 ```
 
 <!-- #region tags=[] -->
@@ -344,21 +345,26 @@ Wat zou je als verklaring hiervoor geven?
 
 <!-- #endregion -->
 
+**Excercise 4 antwoord** 
+De reden dat de grafiek niet een mooie vlakke vorm heeft ligt aan het kleine aantal deeltjes waardoor het aantal botsingen per tijdsstap wil varieren en dus de druk per tijdsstap ook
+
 ```python tags=["NB3_plot_pres"]
 particles = []
+create_particles(particles)
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
 
-plt.plot(times, pressures, '-r')
-
+plt.plot(times, pressures, '-r') 
 plt.show()
-
+ 
 ```
 
 <!-- #region tags=[] -->
@@ -377,9 +383,27 @@ Zet je initiële waarden weer terug.
 ```
 <!-- #endregion -->
 
-```python tags=[]
-### YOUR CODE HERE ###
+Na de code hieronder te runnen is er te zien hoe de waardes steeds meer naar een gemiddelde lijken te gaan en niet op de 0 hangen tot er een collisie is, wel kost dit veel meer rekentijd. Als je vergeet het volume mee te vergroten krijg je een veel hogere druk.
 
+```python tags=[]
+N = 400
+BOX_SIZE_0 = 10*np.sqrt(10)
+particles = []
+create_particles(particles)
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r') 
+plt.show()
+#Na afloop werd de eerste cel weer gerunt zodat de initiele startwaardes terugkeerde.
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -410,7 +434,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    alpha = 0.1
+    alpha = 0.01
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
 ```
 
@@ -421,13 +445,22 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```python
 particles = []
 N_steps = 500 
-pressures = np.zeros(N_steps, dtype=float)
 
+pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r') 
+plt.show()
 
 ```
 
