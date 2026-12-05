@@ -484,7 +484,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Je pakt bij elke berekening een deel van de vorige waarde wat te zien is in de recursieve formule. Dat is ook waarom het exponentieel is omdat elke meting meetelt maar per meting dat hij er verder af komt weegt hij steeds minder voor de volgende meting. Je pakt een gemiddelde van de waarde in combinatie met alle vorige waardes.
 ```
 
 
@@ -514,7 +514,15 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+m_gem = sum(p.m for p in particles)/N
+v_gem = 0
+for p in particles:
+    v_gem += np.dot(p.v,p.v)
+v_gem = v_gem/N
+
+
+P = m_gem*4.81*10**(-26)*N*v_gem*410**2/((1.6*10**-9)**2)/2
+print(P)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -527,8 +535,7 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+Eerder was de formule voor 3d al genoemd en hieruit wordt verder gebouwd. De eerste stap is dan ook hetzelfde naast dat het l^2 is ipv l omdat het gaat over een wand in plaats van een rand. Het vervangen van $\Delta p$ en $Delta t$ is wel hetzelfde. Omdat er hierna $l^3$ staat ipv $l^2$ wordt het V. Het sommeren gaat hetzelfde en uiteindelijk eindig je dan met dezelfde expressie behalve met de V ipv de A. Dezelfde stap volgt hierna maar dan in 3d dus volgt dat $v_x^2 = 1/3 v^2$. Uiteindelijk: $P = \frac{mNv^2}{3V}$. Dit is te schrijven in een PV = vorm wat dan te substitueren valt met de ideale gaswet (het macroscopische model): $PV=Nk_BT$. Uiteindelijk volgt er dan dat $E_{kin}=3/2k_BT$. Hierbij is T dan een maat voor de kin energie die de deeltjes hebben en de constante 
 ```
 
 
