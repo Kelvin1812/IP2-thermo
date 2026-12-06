@@ -514,15 +514,13 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-m_gem = sum(p.m for p in particles)/N
-v_gem = 0
-for p in particles:
-    v_gem += np.dot(p.v,p.v)
-v_gem = v_gem/N
+m = 4.81*10**-26
+v = 410
 
 
-P = m_gem*4.81*10**(-26)*N*v_gem*410**2/((1.6*10**-9)**2)/2
+P = m*v**2/((1.6*10**-9)**3)/2
 print(P)
+#Dit lijkt te kloppen want hier komt ongeveer die 10 bar uit
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -561,15 +559,56 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
-### YOUR CODE HERE ###
+particles = []
+N_steps = 1000 
+
+pressures = np.zeros(N_steps, dtype=float)
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+
+
 ```
 
 ```python
-
-
-
+plt.figure()
+plt.hist(pressures)
+plt.show()
+#Ik gebruik hier voor maat van breedte de standaard deviatie met de formule np.std
+print('Bij 40 deeltjes is de breedte:',np.std(pressures,ddof = 1))
 ```
 
 ```python
-
+#verhoging met factor 2
+N = 80
+BOX_SIZE_0 = 10*np.sqrt(2)
 ```
+
+```python
+particles = []
+N_steps = 1000 
+
+pressures = np.zeros(N_steps, dtype=float)
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+```
+
+```python
+plt.figure()
+plt.hist(pressures)
+plt.show()
+
+print('Bij 80 deeltjes is de breedte:',np.std(pressures,ddof = 1))
+```
+
+Bij $10^23$ deeltjes is het aantal deeltjes ongeveer 71 keer verdubbeld. Na 1 verdubbeling was de spreiding een factor 1.218 kleiner (verkregen door de eerste std te delen door de tweede).
