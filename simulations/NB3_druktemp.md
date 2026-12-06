@@ -611,4 +611,4 @@ plt.show()
 print('Bij 80 deeltjes is de breedte:',np.std(pressures,ddof = 1))
 ```
 
-Bij $10^23$ deeltjes is het aantal deeltjes ongeveer 71 keer verdubbeld. Na 1 verdubbeling was de spreiding een factor 1.218 kleiner (verkregen door de eerste std te delen door de tweede).
+Bij $10^23$ deeltjes is het aantal deeltjes ongeveer 71 keer verdubbeld. Na 1 verdubbeling was de spreiding een factor 1.218 kleiner (verkregen door de eerste std te delen door de tweede). Dus als we het originele van 0.029845 delen door 1.218^71 krijgen wij: $2.476\cdot10^{-8}$. Dit is een schatting voor de statistische variatie als deze zo hoog zou worden uit de berekening bij 40 en 80 deeltjes.
