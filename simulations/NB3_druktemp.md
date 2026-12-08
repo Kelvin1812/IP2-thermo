@@ -63,7 +63,7 @@ class ParticleClass:
     
     @property
     def kin_energy(self):
-        return 1/2 * self.m * np.dot(self.v, self.v)
+        return 1/2 * self.m * np.dot(self.v, self.v)  
     
 def collide_detection(p1: ParticleClass, p2: ParticleClass) -> bool:
     """ Geeft TRUE als de deeltjes overlappen """
@@ -221,10 +221,11 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+k = 1.380649*10**-23 #De Boltzmann constante definneren 
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = sum(p.kin_energy for p in particles)*410**2*4.8*10**-26/N/k #De conversie van eenheden is toegevoegd waarbee v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
     return temp
+
 ```
 
 <!-- #region tags=[] -->
@@ -245,14 +246,12 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
-# plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.xlabel('Time (s)')
+plt.ylabel('Temperature (K)')
+plt.plot(times*DT, temperatures, 'k')
 plt.show()
 ```
 
@@ -265,6 +264,9 @@ In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de con
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
 ```
 <!-- #endregion -->
+
+**Bij exercise 3** is de conversie toegevoegd aan de functie die de temperatuur berekend (2 cellen aan code hierboven)
+
 
 ## Druk
 
@@ -328,6 +330,7 @@ def handle_walls(particles):
         top_down_collision(p)
     pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
 
+
 ```
 
 <!-- #region tags=[] -->
@@ -342,21 +345,26 @@ Wat zou je als verklaring hiervoor geven?
 
 <!-- #endregion -->
 
+**Excercise 4 antwoord** 
+De reden dat de grafiek niet een mooie vlakke vorm heeft ligt aan het kleine aantal deeltjes waardoor het aantal botsingen per tijdsstap wil varieren en dus de druk per tijdsstap ook
+
 ```python tags=["NB3_plot_pres"]
 particles = []
+create_particles(particles)
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
 
-plt.plot(times, pressures, '-r')
-
+plt.plot(times, pressures, '-r') 
 plt.show()
-
+ 
 ```
 
 <!-- #region tags=[] -->
@@ -375,9 +383,27 @@ Zet je initiële waarden weer terug.
 ```
 <!-- #endregion -->
 
-```python tags=[]
-### YOUR CODE HERE ###
+Na de code hieronder te runnen is er te zien hoe de waardes steeds meer naar een gemiddelde lijken te gaan en niet op de 0 hangen tot er een collisie is, wel kost dit veel meer rekentijd. Als je vergeet het volume mee te vergroten krijg je een veel hogere druk.
 
+```python tags=[]
+N = 400
+BOX_SIZE_0 = 10*np.sqrt(10)
+particles = []
+create_particles(particles)
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r') 
+plt.show()
+#Na afloop werd de eerste cel weer gerunt zodat de initiele startwaardes terugkeerde.
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -408,7 +434,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    alpha = 0.1
+    alpha = 0.01
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
 ```
 
@@ -419,13 +445,22 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```python
 particles = []
 N_steps = 500 
-pressures = np.zeros(N_steps, dtype=float)
 
+pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r') 
+plt.show()
 
 ```
 
@@ -437,7 +472,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Dit komt omdat de berekende druk een 2D druk is met de eenheid N/m ipv de N/m^2 die gelijk is aan 1 pa. Het is dus een andere grootheid.
 ```
 
 
@@ -449,7 +484,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Je pakt bij elke berekening een deel van de vorige waarde wat te zien is in de recursieve formule. Dat is ook waarom het exponentieel is omdat elke meting meetelt maar per meting dat hij er verder af komt weegt hij steeds minder voor de volgende meting. Je pakt een gemiddelde van de waarde in combinatie met alle vorige waardes.
 ```
 
 
@@ -479,7 +514,13 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+m = 4.81*10**-26
+v = 410
+
+
+P = m*v**2/((1.6*10**-9)**3)/2
+print(P)
+#Dit lijkt te kloppen want hier komt ongeveer die 10 bar uit
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,8 +533,7 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+Eerder was de formule voor 3d al genoemd en hieruit wordt verder gebouwd. De eerste stap is dan ook hetzelfde naast dat het l^2 is ipv l omdat het gaat over een wand in plaats van een rand. Het vervangen van $\Delta p$ en $Delta t$ is wel hetzelfde. Omdat er hierna $l^3$ staat ipv $l^2$ wordt het V. Het sommeren gaat hetzelfde en uiteindelijk eindig je dan met dezelfde expressie behalve met de V ipv de A. Dezelfde stap volgt hierna maar dan in 3d dus volgt dat $v_x^2 = 1/3 v^2$. Uiteindelijk: $P = \frac{mNv^2}{3V}$. Dit is te schrijven in een PV = vorm wat dan te substitueren valt met de ideale gaswet (het macroscopische model): $PV=Nk_BT$. Uiteindelijk volgt er dan dat $E_{kin}=3/2k_BT$. Hierbij is T dan een maat voor de kin energie die de deeltjes hebben en de constante van Boltzmann beschrijft deze relatie tussen het macroscopische en microscopische model.
 ```
 
 
@@ -519,15 +559,56 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
-### YOUR CODE HERE ###
+particles = []
+N_steps = 1000 
+
+pressures = np.zeros(N_steps, dtype=float)
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+
+
 ```
 
 ```python
-
-
-
+plt.figure()
+plt.hist(pressures)
+plt.show()
+#Ik gebruik hier voor maat van breedte de standaard deviatie met de formule np.std
+print('Bij 40 deeltjes is de breedte:',np.std(pressures,ddof = 1))
 ```
 
 ```python
-
+#verhoging met factor 2
+N = 80
+BOX_SIZE_0 = 10*np.sqrt(2)
 ```
+
+```python
+particles = []
+N_steps = 1000 
+
+pressures = np.zeros(N_steps, dtype=float)
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+```
+
+```python
+plt.figure()
+plt.hist(pressures)
+plt.show()
+
+print('Bij 80 deeltjes is de breedte:',np.std(pressures,ddof = 1))
+```
+
+Bij $10^{23}$ deeltjes is het aantal deeltjes ongeveer 71 keer verdubbeld. Na 1 verdubbeling was de spreiding een factor 1.218 kleiner (verkregen door de eerste std te delen door de tweede). Dus als we het originele van 0.029845 delen door 1.218^71 krijgen wij: $2.476\cdot10^{-8}$. Dit is een schatting voor de statistische variatie als deze zo hoog zou worden uit de berekening bij 40 en 80 deeltjes.
