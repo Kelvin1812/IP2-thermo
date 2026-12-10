@@ -218,7 +218,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
-
+num_steps = 100
 create_uniform_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
@@ -389,9 +389,27 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+bin_centers = 0.5*(bins[1:]+bins[:-1])
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return a*v*np.exp(-a*v**2/2)
+
+val,cov = curve_fit(maxwell2d, bin_centers, norm_counts)
+x_test = np.linspace(min(bins),max(bins),1000)
+
+plt.stairs(norm_counts, bins, fill='True', label = 'Data')
+plt.plot(x_test,maxwell2d(x_test,*val), 'r--', label = 'Fit')
+plt.legend()
+plt.show()
+
+
+```
+
+```python
+#De waarde voor T wordt berekend volgens fitwaarde a:
+m = 4.81*10**-26
+T = m/((1.38*10**(-23))*(val[0]/410**2)) #a wordt nog omgerekend naar de goede eenheid door delen door de snelheid ^2
+print(T)
 ```
 
 ```{exercise}
