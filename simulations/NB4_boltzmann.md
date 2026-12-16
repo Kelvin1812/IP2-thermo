@@ -429,5 +429,43 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+def create_uniform_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    particles.clear()
+    for i in range(N/2):        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[0,V_0], r=pos, R=RADIUS))
+    for i in range(N/2):    
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=4.0, v=[0,V_0], r=pos, R=RADIUS))
+```
 
+```python
+particles = []
+num_bins = 10
+tot_counts_1 = np.zeros(num_bins, dtype=float)
+tot_counts_2 = np.zeros(num_bins, dtype=float)
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+
+create_uniform_particles(particles)
+
+for i in range(5000):
+    take_time_step(particles)
+    if i % 250 == 0:
+        speeds_1 = [np.linalg.norm(p.v) for p in particles[:len(particles)//2]]
+        speeds_2 = [np.linalg.norm(p.v) for p in particles[len(particles)//2:]]
+        partial_counts_1, bins = np.histogram(speeds_1, bins=num_bins, density='True', range=[0,3*V_0])
+        partial_counts_2, bins = np.histogram(speeds_2, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts_1 += partial_counts_1
+        tot_counts_2 += partial_counts_2
+
+norm_counts_1 = tot_counts_1 / 20
+norm_counts_2 = tot_counts_2 / 20
+plt.stairs(norm_counts_1, bins, color = 'Red', alpha = 0.5, fill='True', label='Particles with mass 1.0')
+plt.stairs(norm_counts_2, bins, alpha = 0.5, fill='True', label = 'particles with mass 4.0') #Het paarse deel is overlap van de 2 histogrammen en de stukjes die erboven uit steken is meer
+plt.legend()
+plt.show()
 ```
