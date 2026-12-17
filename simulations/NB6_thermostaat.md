@@ -115,13 +115,19 @@ def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = box_length/2 - particle.R
+        v_oud = particle.v[0]  #de oude snelheid wordt opgeslagen
+        particle.v[0] = -v_oud + 2*v_piston #nieuwe snelheid wordt berekend
+        stoot = particle.m * (v_oud - particle.v[0])*4.8*10**-26*1000
+        impulse_outward += stoot 
+        work += v_piston * stoot*1000
     elif particle.r[0] < -box_length/2 + particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
-
-    return temp
+        particle.r[0] = -box_length/2 + particle.R
+        v_oud = particle.v[0]
+        particle.v[0] = -v_oud - 2*v_piston
+        stoot = particle.m * (particle.v[0] - v_oud)*4.8*10**-26*1000
+        impulse_outward += stoot
+        work += v_piston * stoot *1000
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
