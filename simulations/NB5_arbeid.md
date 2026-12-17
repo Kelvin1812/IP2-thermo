@@ -39,8 +39,7 @@ We beginnen weer met de noodzakelijke pakketten en de constanten. Daar voegen we
 %  ```
 
 
-
-
+Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
 # ruimte voor uitwerking
@@ -59,8 +58,6 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 # (negatief betekent zowel links als rechts naar binnen gericht)
 
 ```
-
-Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
 class ParticleClass:
