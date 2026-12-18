@@ -155,6 +155,21 @@ def take_time_step(particles):
     handle_collisions(particles)
     handle_walls(particles)  
 
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
+    
+def temperature(particles) -> float:
+    # De oplossing van je vorige werkblad
+    ### YOUR CODE HERE ###
+    return 0.0
 ```
 
 ## Test code
