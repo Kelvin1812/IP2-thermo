@@ -74,7 +74,7 @@ class ParticleClass:
     
     @property
     def kin_energy(self):
-        return 1/2 * self.m * np.dot(self.v, self.v)
+        return 1/2 * self.m * np.dot(self.v, self.v)*1000**2*4.8*10**-26
     
 def collide_detection(p1: ParticleClass, p2: ParticleClass) -> bool:
     """ Geeft TRUE als de deeltjes overlappen """
@@ -167,9 +167,8 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
-    return 0.0
+    return sum(p.kin_energy for p in particles)*1000*4.8*10**-26/N/k_B #De conversie van eenheden is toegevoegd waarbee v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
+
 ```
 
 ## Test code
@@ -254,17 +253,24 @@ def top_down_collision(particle: ParticleClass) -> None:
     """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
     global box_height, set_temp, impulse_outward, heat
     if particle.r[1] > box_height/2 - particle.R:
-        v_voor = particle.v
+        v_voor = particle.v[1]
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            particle.v[1] = np.sqrt(set_temp/temperature(particles))*particle.v[1]
+        impulse_outward += particle.m * (v_voor - particle.v[1])*4.8*10**-26*1000
+        heat += (particle.kin_energy - kin_voor)
+            
     elif particle.r[1] < -box_height/2 + particle.R:
-        v_voor = particle.v
+        v_voor = particle.v[1]
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            particle.v[1] = np.sqrt(set_temp/temperature(particles))*particle.v[1]
+        impulse_outward += particle.m * (particle.v[1]-v_voor)*4.8*10**-26*1000
+        heat += (particle.kin_energy - kin_voor)
 ```
 
 Met deze nieuwe definitie van de functies, draaien we een simulatie waarin we zowel de temperatuur als de druk plotten als functie van het volume.
