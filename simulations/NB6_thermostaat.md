@@ -108,7 +108,7 @@ def top_down_collision(particle: ParticleClass):
     global impulse_outward, box_height
     if abs(particle.r[1]) + particle.R > box_height / 2:
         particle.r[1] = np.sign(particle.r[1]) * (box_height/2 - particle.R)
-        impulse_outward += abs(particle.momentum[1]) * 2
+        impulse_outward += abs(particle.momentum[1]) * 2 *4.8*10**-26*1000 #Conversie van nm naar m en naar kg
         particle.v[1] *= -1
 
 def left_right_collision(particle: ParticleClass):
@@ -118,14 +118,14 @@ def left_right_collision(particle: ParticleClass):
         particle.r[0] = box_length/2 - particle.R
         v_oud = particle.v[0]  #de oude snelheid wordt opgeslagen
         particle.v[0] = -v_oud + 2*v_piston #nieuwe snelheid wordt berekend
-        stoot = particle.m * (v_oud - particle.v[0])*4.8*10**-26*1000
+        stoot = particle.m * (v_oud - particle.v[0])*4.8*10**-26*1000 #conversie van nm naar m en naar kg
         impulse_outward += stoot 
         work += v_piston * stoot*1000
     elif particle.r[0] < -box_length/2 + particle.R:
         particle.r[0] = -box_length/2 + particle.R
         v_oud = particle.v[0]
         particle.v[0] = -v_oud - 2*v_piston
-        stoot = particle.m * (particle.v[0] - v_oud)*4.8*10**-26*1000
+        stoot = particle.m * (particle.v[0] - v_oud)*4.8*10**-26*1000 #conversie van nm naar m en naar kg
         impulse_outward += stoot
         work += v_piston * stoot *1000
         
@@ -167,7 +167,7 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    return sum(p.kin_energy for p in particles)/N/k_B #De conversie van eenheden is toegevoegd waarbee v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
+    return sum(p.kin_energy for p in particles)/N/k_B #De conversie van eenheden is toegevoegd waarbij v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
 
 ```
 
@@ -196,12 +196,12 @@ for i in range(stepcount):
     temperatures[i] = temperature(particles)
 
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 3))
-ax1.set_xlabel('Volume')
-ax1.set_ylabel('Pressure')
-ax2.set_xlabel('Volume')
-ax2.set_ylabel('Temperature')
-ax3.set_xlabel('Pressure')
-ax3.set_ylabel('Temperature')
+ax1.set_xlabel('Volume (nm$^2$)')
+ax1.set_ylabel('Pressure (N/m)')
+ax2.set_xlabel('Volume (nm$^2$)')
+ax2.set_ylabel('Temperature (K)')
+ax3.set_xlabel('Pressure (N/m)')
+ax3.set_ylabel('Temperature (K)')
 
 fig.tight_layout
 
@@ -257,9 +257,9 @@ def top_down_collision(particle: ParticleClass) -> None:
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        if set_temp > 0:
+        if set_temp > 0:  #conditie voor de thermostaat
             particle.v[1] = np.sqrt(set_temp/temperature(particles))*particle.v[1]
-        impulse_outward += particle.m * (v_voor - particle.v[1])*4.8*10**-26*1000
+        impulse_outward += particle.m * (v_voor - particle.v[1])*4.8*10**-26*1000 #conversie van m en v
         heat += (particle.kin_energy - kin_voor)
             
     elif particle.r[1] < -box_height/2 + particle.R:
@@ -267,9 +267,9 @@ def top_down_collision(particle: ParticleClass) -> None:
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        if set_temp > 0:
+        if set_temp > 0: #conditie voor de thermostaat
             particle.v[1] = np.sqrt(set_temp/temperature(particles))*particle.v[1]
-        impulse_outward += particle.m * (particle.v[1]-v_voor)*4.8*10**-26*1000
+        impulse_outward += particle.m * (particle.v[1]-v_voor)*4.8*10**-26*1000 #conversie van m en v
         heat += (particle.kin_energy - kin_voor)
 ```
 
@@ -391,17 +391,20 @@ a_init = p0 * V0**(n_init)
 def power_law(vol, a, b, n):
     return a*(vol-b)**(-n)   
 
-lower = [0, -np.inf, 0]
+lower = [0, -np.inf, 0] #limieten voor de curvefit zodat b niet groter wordt dan de waarde van volumes
 upper = [np.inf, 0.99 * np.min(volumes), np.inf]
          
 val, cov = curve_fit(power_law, volumes, pressures, p0 = [a_init, 0, n_init], bounds=(lower, upper), x_scale = 'jac')
 
-x_fit = np.linspace(min(volumes), 1.01*max(volumes),1000)
+x_fit = np.linspace(0.98*min(volumes), 1.01*max(volumes),1000)
 
 plt.figure()
+plt.xlabel('Volume (nm$^2$)')
+plt.ylabel('Pressure (N/m)')
 plt.plot(volumes, pressures, 'k-')
 plt.plot(x_fit, power_law(x_fit,*val), 'r--')
 plt.show()
+print(*val)
 ```
 
 Als alles klopt, zie je dat de exponent van dit $(P,V)$-diagram heel dicht in de buurt zit van het gedrag dat je verwacht. Als je goed kijkt zie je dat de temperatuur voor kleinere volumes een steeds grotere afwijking vertoont. 
