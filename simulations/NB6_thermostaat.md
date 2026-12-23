@@ -144,7 +144,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    pressure = 0.95 * pressure + 0.05 * impulse_outward / ((2 * box_length + 2 * box_height) * DT) 
+    pressure = 0.95 * pressure + 0.05 * impulse_outward / ((2 * box_length + 2 * box_height) * DT * 10**(-9)*10**(-12)) #Er vinden hier 2 omrekening plaats van nm naar m en ps naar s
     
 def take_time_step(particles):
     """ zet tijdstap voor een lijst deeltjes en verwerk alle botsingen onderling en met wanden """
@@ -167,7 +167,7 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    return sum(p.kin_energy for p in particles)*1000*4.8*10**-26/N/k_B #De conversie van eenheden is toegevoegd waarbee v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
+    return sum(p.kin_energy for p in particles)/N/k_B #De conversie van eenheden is toegevoegd waarbee v = 1 gelijk is aan 410m/s en m=1 aan 4.8*10**-26
 
 ```
 
@@ -315,10 +315,10 @@ for i in range(N_steps):
 
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3))
-ax1.set_xlabel('Volume')
-ax1.set_ylabel('Pressure')
-ax2.set_xlabel('Volume')
-ax2.set_ylabel('Temperature')
+ax1.set_xlabel('Volume (nm$^2$)')
+ax1.set_ylabel('Pressure (N/m)')
+ax2.set_xlabel('Volume (nm$^2$)')
+ax2.set_ylabel('Temperature (K)')
 fig.tight_layout
 
 ax1.plot(volumes, pressures, '-r')
@@ -380,11 +380,28 @@ print(a_init)
 ```
 
 ```python tags=["NB6_9"]
+p0 = np.mean(pressures[100:110])
+p1 = np.mean(pressures[-10:])
+V0 = np.mean(volumes[100:110])
+V1 = np.mean(volumes[-10:])
+
+n_init = -np.log(p0/p1) / np.log(V0/V1)
+a_init = p0 * V0**(n_init)
+
 def power_law(vol, a, b, n):
-    return a * (vol-b)**n    
+    return a*(vol-b)**(-n)   
 
-### YOUR CODE HERE ###
+lower = [0, -np.inf, 0]
+upper = [np.inf, 0.99 * np.min(volumes), np.inf]
+         
+val, cov = curve_fit(power_law, volumes, pressures, p0 = [a_init, 0, n_init], bounds=(lower, upper), x_scale = 'jac')
 
+x_fit = np.linspace(min(volumes), 1.01*max(volumes),1000)
+
+plt.figure()
+plt.plot(volumes, pressures, 'k-')
+plt.plot(x_fit, power_law(x_fit,*val), 'r--')
+plt.show()
 ```
 
 Als alles klopt, zie je dat de exponent van dit $(P,V)$-diagram heel dicht in de buurt zit van het gedrag dat je verwacht. Als je goed kijkt zie je dat de temperatuur voor kleinere volumes een steeds grotere afwijking vertoont. 
