@@ -415,7 +415,7 @@ Als je ervan uit kan gaan dat de afvoer van warmte evenredig is met het verschil
 ```
 
 ```{solution} ex-thermostat-06
-### YOUR CODE HERE ###
+De zuigers voegen energie toe en omdat de druk dan steeds hoger wordt moeten deze steeds meer arbeid verichten per tijdseenheid om het volume te verkleinen. Dit komt omdat er steeds meer botsingen per tijdseenheid zijn en dus ook komt er steeds meer energie in het systeem per tijdseenheid door de zuigers. De muren voeren dan ook warmte af maar deze neemt pas toe als het temperatuursverschil met de starttemperatuur toeneemt, dus neemt de temperatuur toe tot de warmteafvoer gelijk is aan de energie instroom.
 ```
 
 
@@ -437,7 +437,11 @@ plt.ylabel('Energy [J]')
 # maak de juiste combinatie van `temperatures`, `works`, en `heats` die contstant is. Let daarbij netjes op de eenheden. 
 # plot deze combinatie als functie van de `volumes`.
 
-### YOUR CODE HERE ###
+U = N * k_B * temperatures  #$U=Nk_BT$ is hier gebruikt
+energie = U + works - heats #Dit is de eerste hoofdewet van thermodynamica (ΔU = Q + W) energie is hier dan ook U_0
+
+plt.plot(volumes, energie)
+plt.show()
 ```
 
 In het boek wordt uitgelegd dat er maar twee vormen van energieoverdracht zijn van een systeem naar de omgeving. Dit kan via warmteoverdracht of via arbeid.
