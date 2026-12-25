@@ -62,6 +62,21 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 ```
 
 ```python
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+```
+
+```python
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -133,7 +148,7 @@ def top_down_collision(particle: ParticleClass):
     global impulse_outward, box_height
     if abs(particle.r[1]) + particle.R > box_height / 2:
         particle.r[1] = np.sign(particle.r[1]) * (box_height/2 - particle.R)
-        impulse_outward += abs(particle.momentum[1]) * 2
+        impulse_outward += abs(particle.momentum[1]) * 2 *1000*4.8*10**-26 #Er is hier conversie van massa en snelheid toegevoegd
         particle.v[1] *= -1
     
 def left_right_collision(particle: ParticleClass):
@@ -141,7 +156,7 @@ def left_right_collision(particle: ParticleClass):
     global impulse_outward, box_length
     if abs(particle.r[0]) + particle.R > box_length / 2:
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
-        impulse_outward += abs(particle.momentum[0]) * 2
+        impulse_outward += abs(particle.momentum[0]) * 2*1000*4.8*10**-26 #Er is hier conversie van massa en snelheid toegevoegd
         particle.v[0] *= -1
 ```
 
@@ -185,7 +200,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    pressure = 0.95 * pressure + 0.05 * impulse_outward / ((2 * box_length + 2 * box_height) * DT) 
+    pressure = 0.95 * pressure + 0.05 * impulse_outward / ((2 * box_length + 2 * box_height) * DT * 1e-9 * 1e-12) 
 
 def take_time_step(particles):
     """ zet tijdstap voor een lijst deeltjes en verwerk alle botsingen onderling en met wanden """
@@ -292,7 +307,6 @@ Van deze simulatie kunnen we nu ook plotten hoe de temperatuur afhangt van het v
 plt.figure()
 plt.xlabel('Volume')
 plt.ylabel('Temperature')
-
 plt.plot(volumes, temperatures, 'r-')
 plt.show()
 ```
@@ -316,12 +330,12 @@ def left_right_collision(particle: ParticleClass):
         particle.r[0] = box_length/2 - particle.R
         v_oud = particle.v[0]
         particle.v[0] = -v_oud + 2*v_piston
-        impulse_outward += particle.m * (abs(v_oud) + abs(particle.v[0]))
+        impulse_outward += particle.m * abs((v_oud) - (particle.v[0])) *1000*4.8*10**-26 #Er is hier conversie van massa en snelheid toegevoegd
     elif particle.r[0] < -box_length/2 + particle.R:
         particle.r[0] = -box_length/2 + particle.R
         v_oud = particle.v[0]
         particle.v[0] = -v_oud - 2*v_piston
-        impulse_outward += particle.m * (abs(v_oud) + abs(particle.v[0]))
+        impulse_outward += particle.m * abs((v_oud) - (particle.v[0])) *1000*4.8*10**-26 #Er is hier conversie van massa en snelheid toegevoegd
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -350,7 +364,7 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume (nm$^3$)')
+plt.xlabel('Volume (nm$^2$)')
 plt.ylabel('Temperature (K)')
 
 temperatures = np.asarray(temperatures)
@@ -390,13 +404,14 @@ for i in range(num_steps):
     volumes[i] = box_length * box_height
 
 plt.figure()
-plt.xlabel('Volume (nm$^3$)')
-plt.ylabel('Pressure')
+plt.xlabel('Volume (nm$^2$)')
+plt.ylabel('Pressure (N/m)')
 
 
 plt.plot(volumes, pressures, '-r')
 
 plt.show()
+
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
@@ -409,7 +424,7 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-Het is dus een adiabetisch process dus je kan de energie vergelijking opzetten waarbij de arbeid gelijk is aan de verandering in inwendige energie. Uiteindelijk volgt hieruit de raltie tuseen p en V en dit is een negatief 2de machtsverband.
+Het is dus een adiabetisch process dus je kan de energie vergelijking opzetten waarbij de arbeid gelijk is aan de verandering in inwendige energie. Uiteindelijk volgt hieruit de relatie tussen p en V en dit is een negatief 2de machtsverband.
 
 ```
 
@@ -463,14 +478,14 @@ def left_right_collision(particle: ParticleClass):
         particle.r[0] = box_length/2 - particle.R
         v_oud = particle.v[0]  #de oude snelheid wordt opgeslagen
         particle.v[0] = -v_oud + 2*v_piston #nieuwe snelheid wordt berekend
-        stoot = particle.m * (v_oud - particle.v[0])*4.8*10**-26*1000
+        stoot = particle.m * abs(v_oud - particle.v[0]) *4.8*10**-26*1000 #Er is wordt een conversie van massa en snelheid gedaan
         impulse_outward += stoot 
         work += v_piston * stoot*1000
-    elif particle.r[0] < -box_length/2 + particle.R:
+    elif particle.r[0] < -box_length/2 + particle.R: #hetzelfde wordt hier herhaald
         particle.r[0] = -box_length/2 + particle.R
         v_oud = particle.v[0]
         particle.v[0] = -v_oud - 2*v_piston
-        stoot = particle.m * (particle.v[0] - v_oud)*4.8*10**-26*1000
+        stoot = particle.m * abs(particle.v[0] - v_oud) *4.8*10**-26*1000
         impulse_outward += stoot
         work += v_piston * stoot *1000
 ```
@@ -509,10 +524,11 @@ for i in range(1000):
     arbeid[i+1000] = work    
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 plt.figure()
-plt.plot(temperatures[:1000], arbeid[:1000], 'r-')
-plt.plot(temperatures[1000:], arbeid[1000:], 'k-')
+plt.plot(temperatures[:1000], arbeid[:1000], 'r-', label ='Compressie') #temperaturen en arbeid van voor omkeringen en na worden apart geplot
+plt.plot(temperatures[1000:], arbeid[1000:], 'k--', label = 'Expansie')
 plt.xlabel('Temperatuur (K)')
 plt.ylabel('Arbeid (J)')
+plt.legend
 plt.show()
 ```
 
@@ -548,8 +564,8 @@ for i in range(400):
     arbeid[i+400] = work    
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 plt.figure()
-plt.plot(temperatures[:400], arbeid[:400], 'r-')
-plt.plot(temperatures[400:], arbeid[400:], 'k-')
+plt.plot(temperatures[:400], arbeid[:400], 'r-',label ='Compressie') #temperaturen en arbeid van voor omkeringen en na worden apart geplot
+plt.plot(temperatures[400:], arbeid[400:], 'k--', label = 'Expansie')
 plt.xlabel('Temperatures (K)')
 plt.ylabel('Arbeid (J)')
 plt.show()
